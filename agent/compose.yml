@@ -3,6 +3,8 @@ name: logging-agent
 services:
   vector:
     image: timberio/vector:0.57.0-debian
+    # VictoriaLogs runs on this same Linux host and listens only on loopback.
+    network_mode: host
     # Vector 0.57 disables ${VAR} interpolation by default. This config only
     # interpolates the private VictoriaLogs URL; it contains no credentials.
     command: ["--dangerously-allow-env-var-interpolation", "--config", "/etc/vector/vector.yaml"]

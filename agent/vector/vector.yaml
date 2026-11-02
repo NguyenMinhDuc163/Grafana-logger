@@ -1,15 +1,12 @@
 data_dir: /var/lib/vector
 
 api:
-  enabled: true
-  address: 0.0.0.0:8686
+  enabled: false
 
 sources:
   labelled_docker_logs:
     type: docker_logs
     docker_host: unix:///var/run/docker.sock
-    include_labels:
-      - logging.enabled=true
     auto_partial_merge: true
     retry_backoff_secs: 2
 
@@ -24,8 +21,11 @@ transforms:
       original_container_name = .container_name
       original_source_type = .source_type
       docker_timestamp = .timestamp
-      label_service = get(.label, ["logging.service"]) ?? "unknown-service"
-      label_environment = get(.label, ["logging.environment"]) ?? "unknown"
+      labels = object(.label) ?? {}
+      label_service = get!(labels, ["logging.service"])
+      if is_null(label_service) { label_service = original_container_name }
+      label_environment = get!(labels, ["logging.environment"])
+      if is_null(label_environment) { label_environment = "unknown" }
       raw_message = to_string(.message) ?? encode_json(.message)
 
       parsed, parse_error = parse_json(raw_message)
@@ -50,6 +50,7 @@ transforms:
       # event still has a VictoriaLogs message field.
       if !exists(.message) || is_null(.message) { .message = raw_message }
       .host_name = get_env_var!("HOST_NAME")
+      .namespace = "docker"
       .container_name = original_container_name
       .container_id = original_container_id
       .source_type = original_source_type

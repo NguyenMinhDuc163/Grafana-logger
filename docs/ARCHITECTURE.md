@@ -8,8 +8,9 @@ Docker containers --(stdout/stderr)--> Vector --(private LAN)--> VictoriaLogs
                                                                --> Grafana
 ```
 
-Only containers labelled `logging.enabled=true` are collected. Vector adds the
-common fields `host_name`, `service_name`, `environment`, `container_name`,
+All Docker containers on an agent host are collected. Optional labels override
+the default container name and `unknown` environment. Vector adds the common
+fields `host_name`, `service_name`, `environment`, `namespace`, `container_name`,
 `container_id` and `source_type`; application JSON fields remain intact. The
 VictoriaLogs stream consists only of `host_name`, `service_name` and
 `environment` to keep cardinality low.

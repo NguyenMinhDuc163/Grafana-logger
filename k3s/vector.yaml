@@ -1,0 +1,95 @@
+data_dir: /var/lib/vector
+
+sources:
+  kubernetes_pods:
+    type: kubernetes_logs
+    self_node_name: ${VECTOR_SELF_NODE_NAME}
+    read_from: end
+    auto_partial_merge: true
+  host_services:
+    type: journald
+    include_units: [k3s.service, cloudflared.service, docker.service]
+    current_boot_only: true
+    since_now: true
+
+transforms:
+  normalize_kubernetes_logs:
+    type: remap
+    inputs: [kubernetes_pods]
+    source: |-
+      raw_message = to_string(.message) ?? encode_json(.message)
+      parsed, parse_error = parse_json(raw_message)
+      if parse_error == null && is_object(parsed) {
+        .level = upcase(to_string(parsed.level) ?? "UNKNOWN")
+        if exists(parsed.request_id) { .request_id = to_string(parsed.request_id) ?? "" }
+      } else {
+        text = upcase(raw_message)
+        if contains(text, "FATAL") { .level = "FATAL" }
+        else if contains(text, "ERROR") || contains(text, "EXCEPTION") { .level = "ERROR" }
+        else if contains(text, "WARN") { .level = "WARN" }
+        else if contains(text, "DEBUG") { .level = "DEBUG" }
+        else if contains(text, "INFO") { .level = "INFO" }
+        else { .level = "UNKNOWN" }
+      }
+
+      .host_name = to_string(.kubernetes.pod_node_name) ?? get_env_var!("VECTOR_SELF_NODE_NAME")
+      .namespace = to_string(.kubernetes.pod_namespace) ?? "unknown"
+      .pod_name = to_string(.kubernetes.pod_name) ?? "unknown"
+      .container_name = to_string(.kubernetes.container_name) ?? "unknown"
+      labels = object(.kubernetes.pod_labels) ?? {}
+      service_label = get!(labels, ["app.kubernetes.io/name"])
+      if is_null(service_label) { service_label = get!(labels, ["app"]) }
+      if is_null(service_label) { .service_name = .container_name }
+      else { .service_name = to_string(service_label) ?? .container_name }
+      .environment = "k3s"
+      .message = truncate(replace(raw_message, r'(?i)"?(password|passwd|token|secret|api[_-]?key)"?\s*[:=]\s*("[^"]*"|[^\s,;}]+)', "REDACTED"), 65536)
+      del(.kubernetes)
+
+  normalize_host_logs:
+    type: remap
+    inputs: [host_services]
+    source: |-
+      raw_message = to_string(.message) ?? encode_json(.message)
+      .host_name = get_env_var!("VECTOR_SELF_NODE_NAME")
+      .namespace = "host"
+      unit = .log._SYSTEMD_UNIT
+      if is_null(unit) { unit = ._SYSTEMD_UNIT }
+      if is_null(unit) { unit = "host" }
+      .service_name = replace(to_string(unit) ?? "host", r'\.service$', "")
+      .environment = "host"
+      priority = to_int(.log.PRIORITY) ?? 6
+      if priority <= 3 { .level = "ERROR" }
+      else if priority == 4 { .level = "WARN" }
+      else if priority == 7 { .level = "DEBUG" }
+      else { .level = "INFO" }
+      .message = truncate(replace(raw_message, r'(?i)"?(password|passwd|token|secret|api[_-]?key)"?\s*[:=]\s*("[^"]*"|[^\s,;}]+)', "REDACTED"), 65536)
+      del(.log)
+
+sinks:
+  victorialogs:
+    type: elasticsearch
+    inputs: [normalize_kubernetes_logs, normalize_host_logs]
+    endpoints: ["${VICTORIALOGS_URL}/insert/elasticsearch/"]
+    mode: bulk
+    api_version: v8
+    compression: gzip
+    query:
+      _msg_field: message
+      _time_field: timestamp
+      _stream_fields: host_name,namespace,service_name,environment
+    batch:
+      max_events: 512
+      max_bytes: 4194304
+      timeout_secs: 2
+    request:
+      concurrency: 2
+      timeout_secs: 10
+      retry_attempts: 100
+      retry_initial_backoff_secs: 1
+      retry_max_duration_secs: 30
+    buffer:
+      type: disk
+      max_size: 268435488
+      when_full: drop_newest
+    healthcheck:
+      enabled: false

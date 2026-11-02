@@ -1,0 +1,88 @@
+apiVersion: apps/v1
+kind: DaemonSet
+metadata:
+  name: vector-k3s
+  namespace: observability
+spec:
+  selector:
+    matchLabels:
+      app: vector-k3s
+  template:
+    metadata:
+      labels:
+        app: vector-k3s
+        vector.dev/exclude: "true"
+    spec:
+      serviceAccountName: vector-k3s
+      hostNetwork: true
+      dnsPolicy: ClusterFirstWithHostNet
+      containers:
+        - name: vector
+          image: timberio/vector:0.57.0-debian
+          imagePullPolicy: IfNotPresent
+          args: ["--dangerously-allow-env-var-interpolation", "--config", "/etc/vector/vector.yaml"]
+          env:
+            - name: VECTOR_SELF_NODE_NAME
+              valueFrom:
+                fieldRef:
+                  fieldPath: spec.nodeName
+            - name: VICTORIALOGS_URL
+              valueFrom:
+                configMapKeyRef:
+                  name: vector-k3s-endpoint
+                  key: url
+          resources:
+            requests:
+              cpu: 50m
+              memory: 128Mi
+            limits:
+              cpu: 500m
+              memory: 512Mi
+          securityContext:
+            runAsUser: 0
+            allowPrivilegeEscalation: false
+            capabilities:
+              drop: ["ALL"]
+          volumeMounts:
+            - name: config
+              mountPath: /etc/vector/vector.yaml
+              subPath: vector.yaml
+              readOnly: true
+            - name: pod-logs
+              mountPath: /var/log/pods
+              readOnly: true
+            - name: persistent-journal
+              mountPath: /var/log/journal
+              readOnly: true
+            - name: runtime-journal
+              mountPath: /run/log/journal
+              readOnly: true
+            - name: machine-id
+              mountPath: /etc/machine-id
+              readOnly: true
+            - name: data
+              mountPath: /var/lib/vector
+      volumes:
+        - name: config
+          configMap:
+            name: vector-k3s-config
+        - name: pod-logs
+          hostPath:
+            path: /var/log/pods
+            type: Directory
+        - name: persistent-journal
+          hostPath:
+            path: /var/log/journal
+            type: Directory
+        - name: runtime-journal
+          hostPath:
+            path: /run/log/journal
+            type: Directory
+        - name: machine-id
+          hostPath:
+            path: /etc/machine-id
+            type: File
+        - name: data
+          hostPath:
+            path: /var/lib/vector-k3s
+            type: DirectoryOrCreate

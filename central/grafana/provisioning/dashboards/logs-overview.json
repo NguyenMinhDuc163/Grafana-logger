@@ -7,7 +7,7 @@
       "gridPos": { "h": 8, "w": 12, "x": 0, "y": 0 },
       "id": 1,
       "options": { "legend": { "displayMode": "table", "placement": "bottom", "showLegend": true }, "tooltip": { "mode": "multi" } },
-      "targets": [{ "editorMode": "code", "expr": "host_name:$host_name environment:$environment service_name:$service_name level:$level | stats count() logs", "legendFormat": "Logs", "queryType": "statsRange", "refId": "A" }],
+      "targets": [{ "editorMode": "code", "expr": "host_name:$host_name environment:$environment namespace:$namespace service_name:$service_name level:$level | stats count() logs", "legendFormat": "Logs", "queryType": "statsRange", "refId": "A" }],
       "title": "Log volume over time",
       "type": "timeseries"
     },
@@ -17,7 +17,7 @@
       "gridPos": { "h": 8, "w": 12, "x": 12, "y": 0 },
       "id": 2,
       "options": { "colorMode": "value", "graphMode": "area", "justifyMode": "auto", "orientation": "auto", "reduceOptions": { "calcs": ["lastNotNull"], "fields": "", "values": false }, "textMode": "auto", "wideLayout": true },
-      "targets": [{ "editorMode": "code", "expr": "host_name:$host_name environment:$environment service_name:$service_name level:in(\"ERROR\",\"error\") | stats count() errors", "queryType": "stats", "refId": "A" }],
+      "targets": [{ "editorMode": "code", "expr": "host_name:$host_name environment:$environment namespace:$namespace service_name:$service_name level:in(\"ERROR\",\"error\") | stats count() errors", "queryType": "stats", "refId": "A" }],
       "title": "Error count",
       "type": "stat"
     },
@@ -27,7 +27,7 @@
       "gridPos": { "h": 9, "w": 24, "x": 0, "y": 8 },
       "id": 3,
       "options": { "dedupStrategy": "none", "enableLogDetails": true, "prettifyLogMessage": true, "showCommonLabels": false, "showControls": true, "showLabels": true, "showTime": true, "sortOrder": "Descending", "wrapLogMessage": true },
-      "targets": [{ "direction": "desc", "editorMode": "code", "expr": "host_name:$host_name environment:$environment service_name:$service_name level:in(\"ERROR\",\"error\") | fields _time, host_name, service_name, level, _msg", "maxLines": 100, "queryType": "instant", "refId": "A" }],
+      "targets": [{ "direction": "desc", "editorMode": "code", "expr": "host_name:$host_name environment:$environment namespace:$namespace service_name:$service_name level:in(\"ERROR\",\"error\") | fields _time, host_name, namespace, service_name, level, _msg", "maxLines": 100, "queryType": "instant", "refId": "A" }],
       "title": "Recent errors",
       "type": "logs"
     },
@@ -36,7 +36,7 @@
       "gridPos": { "h": 13, "w": 24, "x": 0, "y": 17 },
       "id": 4,
       "options": { "dedupStrategy": "none", "enableLogDetails": true, "prettifyLogMessage": true, "showCommonLabels": false, "showControls": true, "showLabels": true, "showTime": true, "sortOrder": "Descending", "wrapLogMessage": true },
-      "targets": [{ "direction": "desc", "editorMode": "code", "expr": "host_name:$host_name environment:$environment service_name:$service_name level:$level | fields _time, host_name, service_name, environment, container_name, level, _msg", "maxLines": 500, "queryType": "instant", "refId": "A" }],
+      "targets": [{ "direction": "desc", "editorMode": "code", "expr": "host_name:$host_name environment:$environment namespace:$namespace service_name:$service_name level:$level | fields _time, host_name, namespace, service_name, environment, container_name, pod_name, level, _msg", "maxLines": 500, "queryType": "instant", "refId": "A" }],
       "title": "Logs",
       "type": "logs"
     }
@@ -48,6 +48,7 @@
     "list": [
       { "allValue": "*", "current": { "selected": true, "text": ["All"], "value": ["$__all"] }, "datasource": { "type": "victoriametrics-logs-datasource", "uid": "victorialogs" }, "includeAll": true, "label": "Host", "multi": true, "name": "host_name", "query": { "field": "host_name", "limit": 100, "query": "*", "type": "fieldValue" }, "refresh": 1, "sort": 1, "type": "query" },
       { "allValue": "*", "current": { "selected": true, "text": ["All"], "value": ["$__all"] }, "datasource": { "type": "victoriametrics-logs-datasource", "uid": "victorialogs" }, "includeAll": true, "label": "Environment", "multi": true, "name": "environment", "query": { "field": "environment", "limit": 100, "query": "*", "type": "fieldValue" }, "refresh": 1, "sort": 1, "type": "query" },
+      { "allValue": "*", "current": { "selected": true, "text": ["All"], "value": ["$__all"] }, "datasource": { "type": "victoriametrics-logs-datasource", "uid": "victorialogs" }, "includeAll": true, "label": "Namespace", "multi": true, "name": "namespace", "query": { "field": "namespace", "limit": 100, "query": "*", "type": "fieldValue" }, "refresh": 1, "sort": 1, "type": "query" },
       { "allValue": "*", "current": { "selected": true, "text": ["All"], "value": ["$__all"] }, "datasource": { "type": "victoriametrics-logs-datasource", "uid": "victorialogs" }, "includeAll": true, "label": "Service", "multi": true, "name": "service_name", "query": { "field": "service_name", "limit": 100, "query": "*", "type": "fieldValue" }, "refresh": 1, "sort": 1, "type": "query" },
       { "allValue": "*", "current": { "selected": true, "text": ["All"], "value": ["$__all"] }, "datasource": { "type": "victoriametrics-logs-datasource", "uid": "victorialogs" }, "includeAll": true, "label": "Level", "multi": true, "name": "level", "query": { "field": "level", "limit": 100, "query": "*", "type": "fieldValue" }, "refresh": 1, "sort": 1, "type": "query" }
     ]

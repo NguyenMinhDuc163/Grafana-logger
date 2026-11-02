@@ -1,5 +1,8 @@
 # Grafana-logger
 
+Runbook đầy đủ cho Docker, K3s, mô hình kết hợp và thêm dashboard dự án:
+[RUNBOOK.md](RUNBOOK.md).
+
 A small, central observability stack for a home server. It separates the
 logging backend from Docker workload hosts, so adding another host means
 deploying one lightweight Vector agent rather than another Grafana stack.
@@ -52,11 +55,11 @@ applications never depend on it.
 
 ## Add a service
 
-Opt in on the application's own Docker Compose service:
+All Docker containers are collected automatically. Add optional labels on an
+application's Compose service to give it stable names:
 
 ```yaml
 labels:
-  logging.enabled: "true"
   logging.service: "nro-admin"
   logging.environment: "production"
 logging:

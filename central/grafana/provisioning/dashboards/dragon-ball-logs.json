@@ -1,0 +1,59 @@
+{
+  "editable": true,
+  "panels": [
+    {
+      "datasource": { "type": "victoriametrics-logs-datasource", "uid": "victorialogs" },
+      "fieldConfig": { "defaults": { "custom": { "drawStyle": "line", "fillOpacity": 15, "lineWidth": 1 }, "unit": "short" }, "overrides": [] },
+      "gridPos": { "h": 8, "w": 16, "x": 0, "y": 0 },
+      "id": 1,
+      "options": { "legend": { "displayMode": "table", "placement": "bottom", "showLegend": true }, "tooltip": { "mode": "multi" } },
+      "targets": [{ "editorMode": "code", "expr": "namespace:dragon-ball service_name:$service_name level:$level | stats by (service_name) count() logs", "legendFormat": "{{service_name}}", "queryType": "statsRange", "refId": "A" }],
+      "title": "Lưu lượng log Dragon Ball",
+      "type": "timeseries"
+    },
+    {
+      "datasource": { "type": "victoriametrics-logs-datasource", "uid": "victorialogs" },
+      "fieldConfig": { "defaults": { "color": { "fixedColor": "red", "mode": "fixed" }, "thresholds": { "mode": "absolute", "steps": [{ "color": "green", "value": null }, { "color": "red", "value": 1 }] } }, "overrides": [] },
+      "gridPos": { "h": 8, "w": 8, "x": 16, "y": 0 },
+      "id": 2,
+      "options": { "colorMode": "value", "graphMode": "area", "justifyMode": "auto", "orientation": "auto", "reduceOptions": { "calcs": ["lastNotNull"], "fields": "", "values": false }, "textMode": "auto", "wideLayout": true },
+      "targets": [{ "editorMode": "code", "expr": "namespace:dragon-ball service_name:$service_name level:ERROR | stats count() errors", "queryType": "stats", "refId": "A" }],
+      "title": "Lỗi Dragon Ball",
+      "type": "stat"
+    },
+    {
+      "datasource": { "type": "victoriametrics-logs-datasource", "uid": "victorialogs" },
+      "fieldConfig": { "defaults": {}, "overrides": [] },
+      "gridPos": { "h": 9, "w": 24, "x": 0, "y": 8 },
+      "id": 3,
+      "options": { "dedupStrategy": "none", "enableLogDetails": true, "prettifyLogMessage": true, "showCommonLabels": false, "showControls": true, "showLabels": true, "showTime": true, "sortOrder": "Descending", "wrapLogMessage": true },
+      "targets": [{ "direction": "desc", "editorMode": "code", "expr": "namespace:dragon-ball service_name:$service_name level:ERROR | fields _time, service_name, pod_name, level, _msg", "maxLines": 100, "queryType": "instant", "refId": "A" }],
+      "title": "Lỗi gần đây",
+      "type": "logs"
+    },
+    {
+      "datasource": { "type": "victoriametrics-logs-datasource", "uid": "victorialogs" },
+      "gridPos": { "h": 14, "w": 24, "x": 0, "y": 17 },
+      "id": 4,
+      "options": { "dedupStrategy": "none", "enableLogDetails": true, "prettifyLogMessage": true, "showCommonLabels": false, "showControls": true, "showLabels": true, "showTime": true, "sortOrder": "Descending", "wrapLogMessage": true },
+      "targets": [{ "direction": "desc", "editorMode": "code", "expr": "namespace:dragon-ball service_name:$service_name level:$level | fields _time, service_name, pod_name, container_name, level, _msg", "maxLines": 500, "queryType": "instant", "refId": "A" }],
+      "title": "Log game và admin",
+      "type": "logs"
+    }
+  ],
+  "refresh": "10s",
+  "schemaVersion": 42,
+  "tags": ["logs", "dragon-ball"],
+  "templating": {
+    "list": [
+      { "allValue": "*", "current": { "selected": true, "text": ["All"], "value": ["$__all"] }, "datasource": { "type": "victoriametrics-logs-datasource", "uid": "victorialogs" }, "includeAll": true, "label": "Dịch vụ", "multi": true, "name": "service_name", "query": { "field": "service_name", "limit": 100, "query": "namespace:dragon-ball", "type": "fieldValue" }, "refresh": 1, "sort": 1, "type": "query" },
+      { "allValue": "*", "current": { "selected": true, "text": ["All"], "value": ["$__all"] }, "datasource": { "type": "victoriametrics-logs-datasource", "uid": "victorialogs" }, "includeAll": true, "label": "Mức độ", "multi": true, "name": "level", "query": { "field": "level", "limit": 100, "query": "namespace:dragon-ball", "type": "fieldValue" }, "refresh": 1, "sort": 1, "type": "query" }
+    ]
+  },
+  "time": { "from": "now-6h", "to": "now" },
+  "timepicker": { "refresh_intervals": ["5s", "10s", "30s", "1m", "5m", "15m"] },
+  "timezone": "browser",
+  "title": "Dragon Ball Logs",
+  "uid": "dragon-ball-logs",
+  "version": 1
+}

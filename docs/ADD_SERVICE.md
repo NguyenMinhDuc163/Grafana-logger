@@ -1,13 +1,13 @@
 # Add a service
 
-Add these settings to the application Compose service, then recreate that
-service. No change to Vector, Grafana or VictoriaLogs is needed.
+Docker logs are collected automatically. Add these optional settings to give a
+service stable names and bounded local fallback logs, then recreate that service.
+No change to Vector, Grafana or VictoriaLogs is needed.
 
 ```yaml
 services:
   nro-admin:
     labels:
-      logging.enabled: "true"
       logging.service: "nro-admin"
       logging.environment: "production"
     logging:
