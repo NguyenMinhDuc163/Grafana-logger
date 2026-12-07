@@ -9,6 +9,11 @@ sources:
     docker_host: unix:///var/run/docker.sock
     auto_partial_merge: true
     retry_backoff_secs: 2
+    # Only collect logs from containers that explicitly opt in with this label.
+    # Add labels.logging.enabled=true and logging.service=<name> to any container
+    # you want to collect logs from.
+    include_labels:
+      - "logging.enabled=true"
 
 transforms:
   normalize_application_logs:

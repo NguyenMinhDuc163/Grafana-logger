@@ -17,7 +17,7 @@
       "gridPos": { "h": 8, "w": 12, "x": 12, "y": 0 },
       "id": 2,
       "options": { "colorMode": "value", "graphMode": "area", "justifyMode": "auto", "orientation": "auto", "reduceOptions": { "calcs": ["lastNotNull"], "fields": "", "values": false }, "textMode": "auto", "wideLayout": true },
-      "targets": [{ "editorMode": "code", "expr": "host_name:$host_name environment:$environment namespace:$namespace service_name:$service_name level:in(\"ERROR\",\"error\") | stats count() errors", "queryType": "stats", "refId": "A" }],
+      "targets": [{ "editorMode": "code", "expr": "host_name:$host_name environment:$environment namespace:$namespace service_name:$service_name level:\"ERROR\" | stats count() errors", "queryType": "stats", "refId": "A" }],
       "title": "Error count",
       "type": "stat"
     },
@@ -27,7 +27,7 @@
       "gridPos": { "h": 9, "w": 24, "x": 0, "y": 8 },
       "id": 3,
       "options": { "dedupStrategy": "none", "enableLogDetails": true, "prettifyLogMessage": true, "showCommonLabels": false, "showControls": true, "showLabels": true, "showTime": true, "sortOrder": "Descending", "wrapLogMessage": true },
-      "targets": [{ "direction": "desc", "editorMode": "code", "expr": "host_name:$host_name environment:$environment namespace:$namespace service_name:$service_name level:in(\"ERROR\",\"error\") | fields _time, host_name, namespace, service_name, level, _msg", "maxLines": 100, "queryType": "instant", "refId": "A" }],
+      "targets": [{ "direction": "desc", "editorMode": "code", "expr": "host_name:$host_name environment:$environment namespace:$namespace service_name:$service_name level:\"ERROR\" | fields _time, host_name, namespace, service_name, level, _msg", "maxLines": 100, "queryType": "instant", "refId": "A" }],
       "title": "Recent errors",
       "type": "logs"
     },

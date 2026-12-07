@@ -34,3 +34,21 @@ services:
 
 volumes:
   vector-data:
+
+# ── How to opt a container into log collection ────────────────────────────────
+# Add these Docker labels to any service you want Vector to collect logs from:
+#
+#   labels:
+#     logging.enabled: "true"           # required — opts this container in
+#     logging.service: "my-app"         # service name shown in Grafana
+#     logging.environment: "production" # environment tag (default: "unknown")
+#
+# Without logging.enabled=true the container is ignored by Vector.
+# Example:
+#
+#   my-service:
+#     image: my-app:latest
+#     labels:
+#       logging.enabled: "true"
+#       logging.service: "my-service"
+#       logging.environment: "production"
